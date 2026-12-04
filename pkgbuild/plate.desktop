@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Plate
+Comment=Watch your 3D printer's current job
+Comment[lv]=Seko 3D printera pašreizējam darbam
+Exec=plate
+Icon=plate
+Terminal=false
+Categories=Utility;
+StartupWMClass=plate
