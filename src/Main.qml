@@ -195,6 +195,8 @@ ApplicationWindow {
                             }
                             Label {
                                 anchors.right: parent.right
+                                // A paused print has no finish time; the last one would drift into the past.
+                                visible: p.gcode_state !== "PAUSE"
                                 text: win.finishTime()
                                 color: win.muted
                                 font.pixelSize: 13

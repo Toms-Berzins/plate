@@ -42,6 +42,15 @@ Backend::Backend(const QString &configPath, QObject *parent)
     });
     m_retry.setSingleShot(true);
     m_retry.setInterval(5000);
+
+    // A broker at its connection limit can accept TLS and then never answer,
+    // which would otherwise leave the app connecting forever.
+    m_handshake.setSingleShot(true);
+    m_handshake.setInterval(10000);
+    connect(&m_handshake, &QTimer::timeout, this, [this] {
+        retryLater(tr("the printer didn't answer"));
+        m_socket.abort();
+    });
     connect(&m_retry, &QTimer::timeout, this, &Backend::connectToPrinter);
 
     connectToPrinter();
@@ -95,12 +104,17 @@ void Backend::connectToPrinter() {
     m_retry.stop();
     m_ping.stop();
     m_buffer.clear();
+    const QString previousHost = m_config.host;
     m_config = readConfig(m_configPath);
     if (!m_config.error.isEmpty()) {
         setConnection("settings", m_configPath);
         return;
     }
     setConnection("connecting");
+    // host shares the connection signal, which stays quiet when only the host changed.
+    if (m_config.host != previousHost)
+        emit connectionChanged();
+    m_handshake.start();
     m_socket.connectToHostEncrypted(m_config.host, 8883);
 }
 
@@ -109,6 +123,7 @@ void Backend::retryLater(const QString &message) {
     if (m_connection == "settings" || m_retry.isActive())
         return;
     m_ping.stop();
+    m_handshake.stop();
     if (m_connection != "offline" || m_message.isEmpty())
         setConnection("offline", message);
     m_retry.start();
@@ -134,6 +149,7 @@ void Backend::onReadyRead() {
                 m_socket.abort();
                 return;
             }
+            m_handshake.stop();
             setConnection("online");
             m_ping.start();
             m_socket.write(Mqtt::subscribe(1, QString("device/%1/report").arg(m_config.serial)));

@@ -26,6 +26,7 @@
   "Show shortcuts": "Rādīt īsinājumtaustiņus",
   "Quit": "Iziet",
   "the connection closed": "savienojums aizvērts",
+  "the printer didn't answer": "printeris neatbildēja",
   "the printer stopped answering": "printeris pārstāja atbildēt",
   "the printer refused the access code": "printeris noraidīja piekļuves kodu",
   "the printer sent data Plate can't read": "printeris sūtīja datus, ko Plate nevar nolasīt"

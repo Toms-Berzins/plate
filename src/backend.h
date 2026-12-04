@@ -53,6 +53,6 @@ private:
     QJsonObject m_state;
     QSslSocket m_socket;
     QByteArray m_buffer;
-    QTimer m_ping, m_retry;
+    QTimer m_ping, m_retry, m_handshake;
     QElapsedTimer m_lastSeen;
 };

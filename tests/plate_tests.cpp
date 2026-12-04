@@ -1,6 +1,7 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonObject>
+#include <QTcpServer>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -85,6 +86,19 @@ private slots:
         Backend backend(dir.filePath("none.env"));
         QCOMPARE(backend.connection(), QString("settings"));
         QCOMPARE(backend.message(), dir.filePath("none.env"));
+    }
+
+    void silentPrinterTimesOut()
+    {
+        // Accepts TCP but never speaks TLS, like a broker at its connection limit.
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost, 8883));
+        QTemporaryDir dir;
+        write(dir.filePath("printer.env"), "PRINTER_HOST=127.0.0.1\nBAMBU_SERIAL=01P00A\nBAMBU_TOKEN=1\n");
+        Backend backend(dir.filePath("printer.env"));
+        QCOMPARE(backend.connection(), QString("connecting"));
+        QTRY_COMPARE_WITH_TIMEOUT(backend.connection(), QString("offline"), 12000);
+        QCOMPARE(backend.message(), QString("the printer didn't answer"));
     }
 
     void themeFallsBack()
